@@ -1,7 +1,6 @@
 package generate
 
 import (
-	"fmt"
 	"time"
 
 	"github.com/ARtorias742/network-cli/internal/generate"
@@ -28,10 +27,9 @@ func NewGenerateCmd(logger *zap.Logger) *cobra.Command {
 
 func newTCPCmd(logger *zap.Logger) *cobra.Command {
 	var (
-		target     string
-		rate       int
-		duration   time.Duration
-		payload    string
+		rate        int
+		duration    time.Duration
+		payload     string
 		payloadSize int
 		connections int
 	)
@@ -41,8 +39,7 @@ func newTCPCmd(logger *zap.Logger) *cobra.Command {
 		Short: "Generate TCP traffic",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			target := args[0]
-			generator := generate.NewTCPGenerator(target, generate.TCPGeneratorOptions{
+			generator := generate.NewTCPGenerator(args[0], generate.TCPGeneratorOptions{
 				Rate:        rate,
 				Duration:    duration,
 				Payload:     payload,
@@ -65,7 +62,6 @@ func newTCPCmd(logger *zap.Logger) *cobra.Command {
 
 func newUDPCmd(logger *zap.Logger) *cobra.Command {
 	var (
-		target      string
 		rate        int
 		duration    time.Duration
 		payload     string
@@ -77,8 +73,7 @@ func newUDPCmd(logger *zap.Logger) *cobra.Command {
 		Short: "Generate UDP traffic",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			target := args[0]
-			generator := generate.NewUDPGenerator(target, generate.UDPGeneratorOptions{
+			generator := generate.NewUDPGenerator(args[0], generate.UDPGeneratorOptions{
 				Rate:        rate,
 				Duration:    duration,
 				Payload:     payload,
@@ -160,7 +155,6 @@ func newCraftCmd(logger *zap.Logger) *cobra.Command {
 
 func newReplayCmd(logger *zap.Logger) *cobra.Command {
 	var (
-		input    string
 		rate     int
 		loop     bool
 		realtime bool
@@ -171,8 +165,7 @@ func newReplayCmd(logger *zap.Logger) *cobra.Command {
 		Short: "Replay captured traffic",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			input := args[0]
-			replayer := generate.NewReplayer(input, generate.ReplayOptions{
+			replayer := generate.NewReplayer(args[0], generate.ReplayOptions{
 				Rate:     rate,
 				Loop:     loop,
 				Realtime: realtime,

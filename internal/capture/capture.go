@@ -10,6 +10,7 @@ import (
 	"github.com/google/gopacket"
 	"github.com/google/gopacket/layers"
 	"github.com/google/gopacket/pcap"
+	"github.com/google/gopacket/pcapgo"
 	"go.uber.org/zap"
 )
 
@@ -89,7 +90,7 @@ func New(opts Options, logger *zap.Logger) (*Capturer, error) {
 		opts:   opts,
 		logger: logger,
 		handle: handle,
-		stats: Statistics{StartTime: time.Now()},
+		stats:  Statistics{StartTime: time.Now()},
 	}, nil
 }
 
@@ -97,7 +98,7 @@ func (c *Capturer) Run(ctx context.Context) error {
 	defer c.handle.Close()
 
 	var output *os.File
-	var writer *pcap.Writer
+	var writer *pcapgo.Writer
 	var statsTicker *time.Ticker
 
 	if c.opts.OutputFile != "" && c.opts.Format == "pcap" {
@@ -108,11 +109,10 @@ func (c *Capturer) Run(ctx context.Context) error {
 		}
 		defer output.Close()
 
-		writer, err = pcap.NewWriter(output, c.opts.Snaplen)
-		if err != nil {
+		writer = pcapgo.NewWriter(output)
+		if err := writer.WriteFileHeader(uint32(c.opts.Snaplen), layers.LinkTypeEthernet); err != nil {
 			return fmt.Errorf("failed to create pcap writer: %w", err)
 		}
-		defer writer.Close()
 	}
 
 	if c.opts.StatsInt > 0 {
@@ -159,7 +159,7 @@ func (c *Capturer) Run(ctx context.Context) error {
 func (c *Capturer) printStats() {
 	stats, err := c.handle.Stats()
 	if err == nil {
-		c.stats.PacketsDropped = stats.PacketsDropped
+		c.stats.PacketsDropped = uint64(stats.PacketsDropped)
 	}
 
 	elapsed := time.Since(c.stats.StartTime).Seconds()
@@ -206,13 +206,27 @@ func (c *Capturer) printPacket(packet gopacket.Packet) {
 
 func tcpFlagsString(tcp *layers.TCP) string {
 	var flags []string
-	if tcp.SYN { flags = append(flags, "SYN") }
-	if tcp.ACK { flags = append(flags, "ACK") }
-	if tcp.FIN { flags = append(flags, "FIN") }
-	if tcp.RST { flags = append(flags, "RST") }
-	if tcp.PSH { flags = append(flags, "PSH") }
-	if tcp.URG { flags = append(flags, "URG") }
-	if len(flags) == 0 { return "." }
+	if tcp.SYN {
+		flags = append(flags, "SYN")
+	}
+	if tcp.ACK {
+		flags = append(flags, "ACK")
+	}
+	if tcp.FIN {
+		flags = append(flags, "FIN")
+	}
+	if tcp.RST {
+		flags = append(flags, "RST")
+	}
+	if tcp.PSH {
+		flags = append(flags, "PSH")
+	}
+	if tcp.URG {
+		flags = append(flags, "URG")
+	}
+	if len(flags) == 0 {
+		return "."
+	}
 	return fmt.Sprintf("%v", flags)
 }
 
@@ -287,7 +301,7 @@ func (a *Analyzer) FilterByProtocol(w io.Writer, proto string, followStream bool
 		return fmt.Errorf("unsupported protocol: %s", proto)
 	}
 
-	streams := make(map[gopacket.Flow]*gopacket.TCPStream)
+	streams := make(map[gopacket.Flow][][]byte)
 
 	for packet := range packetSource.Packets() {
 		if targetLayer != layers.LayerTypeDNS && packet.Layer(targetLayer) == nil {
@@ -303,13 +317,9 @@ func (a *Analyzer) FilterByProtocol(w io.Writer, proto string, followStream bool
 
 		if followStream && targetLayer == layers.LayerTypeTCP {
 			if tcp := packet.Layer(layers.LayerTypeTCP); tcp != nil {
-				flow := packet.Flow()
-				if stream, ok := streams[flow]; ok {
-					stream.AddPacket(packet)
-				} else {
-					streams[flow] = gopacket.NewTCPStream(flow)
-					streams[flow].AddPacket(packet)
-				}
+				flow := packet.NetworkLayer().NetworkFlow()
+				payload := tcp.(*layers.TCP).Payload
+				streams[flow] = append(streams[flow], payload)
 			}
 		} else {
 			fmt.Fprintf(w, "%s\n", packet.Dump())
@@ -317,11 +327,12 @@ func (a *Analyzer) FilterByProtocol(w io.Writer, proto string, followStream bool
 	}
 
 	if followStream && targetLayer == layers.LayerTypeTCP {
-		for flow, stream := range streams {
+		for flow, chunks := range streams {
 			fmt.Fprintf(w, "=== Stream %s ===\n", flow)
-			for _, reassembly := range stream.ReassembledTCPPayloads() {
-				fmt.Fprintf(w, "%s\n", reassembly)
+			for _, chunk := range chunks {
+				fmt.Fprintf(w, "%s", chunk)
 			}
+			fmt.Fprintln(w)
 		}
 	}
 

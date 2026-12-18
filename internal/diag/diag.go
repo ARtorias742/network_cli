@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -30,10 +31,10 @@ type PingOptions struct {
 }
 
 type Pinger struct {
-	target  string
-	opts    PingOptions
-	logger  *zap.Logger
-	stats   PingStats
+	target string
+	opts   PingOptions
+	logger *zap.Logger
+	stats  PingStats
 }
 
 type PingStats struct {
@@ -191,8 +192,8 @@ func (p *Pinger) receiveLoop(ctx context.Context, conn *icmp.PacketConn, done ch
 						p.stats.MaxRTT = rtt
 					}
 
-					fmt.Fprintf(p.opts.Writer, "%d bytes from %s: icmp_seq=%d ttl=%d time=%.3f ms\n",
-						len(rm.Body), peer.String(), echo.Seq, 64, float64(rtt.Microseconds())/1000.0)
+					fmt.Fprintf(os.Stdout, "%d bytes from %s: icmp_seq=%d ttl=%d time=%.3f ms\n",
+						len(echo.Data), peer.String(), echo.Seq, 64, float64(rtt.Microseconds())/1000.0)
 				}
 			}
 		}
@@ -314,13 +315,13 @@ func (t *Traceroute) probe(dst net.IP, ttl int) (net.IP, error) {
 // ============================================================================
 
 type PortscanOptions struct {
-	Ports       string
-	Rate        int
-	Timeout     time.Duration
-	Retries     int
-	Ping        bool
-	OSDetect    bool
-	ServiceVer  bool
+	Ports      string
+	Rate       int
+	Timeout    time.Duration
+	Retries    int
+	Ping       bool
+	OSDetect   bool
+	ServiceVer bool
 }
 
 type PortScanner struct {
@@ -513,8 +514,8 @@ type Iperf3Options struct {
 }
 
 type Iperf3 struct {
-	host  string
-	opts  Iperf3Options
+	host   string
+	opts   Iperf3Options
 	logger *zap.Logger
 }
 
@@ -573,6 +574,3 @@ func (w *WhoisClient) Lookup(ctx context.Context, target string, out io.Writer) 
 	}
 	return nil
 }
-
-// Need to import os for pid
-import "os"

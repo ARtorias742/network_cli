@@ -1,7 +1,6 @@
 package diag
 
 import (
-	"fmt"
 	"time"
 
 	"github.com/ARtorias742/network-cli/internal/diag"
@@ -30,13 +29,13 @@ func NewDiagCmd(logger *zap.Logger) *cobra.Command {
 
 func newPingCmd(logger *zap.Logger) *cobra.Command {
 	var (
-		count     int
-		interval  time.Duration
-		size      int
-		timeout   time.Duration
-		ttl       int
-		flood     bool
-		numeric   bool
+		count    int
+		interval time.Duration
+		size     int
+		timeout  time.Duration
+		ttl      int
+		flood    bool
+		numeric  bool
 	)
 
 	cmd := &cobra.Command{
@@ -72,11 +71,11 @@ func newPingCmd(logger *zap.Logger) *cobra.Command {
 
 func newTracerouteCmd(logger *zap.Logger) *cobra.Command {
 	var (
-		maxHops   int
-		timeout   time.Duration
-		port      int
-		queries   int
-		protocol  string
+		maxHops  int
+		timeout  time.Duration
+		port     int
+		queries  int
+		protocol string
 	)
 
 	cmd := &cobra.Command{
@@ -124,13 +123,13 @@ func newPortscanCmd(logger *zap.Logger) *cobra.Command {
 		RunE: func(cmd *cobra.Command, args []string) error {
 			target := args[0]
 			scanner := diag.NewPortScanner(target, diag.PortscanOptions{
-				Ports:       ports,
-				Rate:        rate,
-				Timeout:     timeout,
-				Retries:     retries,
-				Ping:        ping,
-				OSDetect:    osDetect,
-				ServiceVer:  serviceVer,
+				Ports:      ports,
+				Rate:       rate,
+				Timeout:    timeout,
+				Retries:    retries,
+				Ping:       ping,
+				OSDetect:   osDetect,
+				ServiceVer: serviceVer,
 			}, logger)
 
 			return scanner.Run(cmd.Context(), cmd.OutOrStdout())
@@ -165,9 +164,9 @@ func newDNSCommand(logger *zap.Logger) *cobra.Command {
 
 func newDNSLookupCmd(logger *zap.Logger) *cobra.Command {
 	var (
-		server  string
-		record  string
-		trace   bool
+		server string
+		record string
+		trace  bool
 	)
 
 	cmd := &cobra.Command{
@@ -221,12 +220,11 @@ func newDNSZoneCmd(logger *zap.Logger) *cobra.Command {
 
 func newIperf3Cmd(logger *zap.Logger) *cobra.Command {
 	var (
-		server   string
-		port     int
-		duration time.Duration
-		parallel int
-		reverse  bool
-		udp      bool
+		port      int
+		duration  time.Duration
+		parallel  int
+		reverse   bool
+		udp       bool
 		bandwidth string
 	)
 

@@ -12,16 +12,16 @@ import (
 
 func NewCaptureCmd(logger *zap.Logger) *cobra.Command {
 	var (
-		iface       string
-		filter      string
-		count       int
-		snaplen     int
-		promisc     bool
-		output      string
-		format      string
-		statsInt    time.Duration
-		bufferSize  int
-		timeout     time.Duration
+		iface      string
+		filter     string
+		count      int
+		snaplen    int
+		promisc    bool
+		output     string
+		format     string
+		statsInt   time.Duration
+		bufferSize int
+		timeout    time.Duration
 	)
 
 	cmd := &cobra.Command{
@@ -70,11 +70,11 @@ func NewCaptureCmd(logger *zap.Logger) *cobra.Command {
 
 func newAnalyzeCmd(logger *zap.Logger) *cobra.Command {
 	var (
-		input   string
-		proto   string
-		follow  bool
-		stats   bool
-		export  string
+		input  string
+		proto  string
+		follow bool
+		stats  bool
+		export string
 	)
 
 	cmd := &cobra.Command{

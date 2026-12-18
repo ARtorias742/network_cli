@@ -6,7 +6,6 @@ import (
 
 	"github.com/ARtorias742/network-cli/cmd/network-cli/cmd"
 	"github.com/ARtorias742/network-cli/pkg/config"
-	"github.com/spf13/cobra"
 	"go.uber.org/zap"
 )
 
